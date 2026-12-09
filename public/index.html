@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CalcIR — лаборатория компиляции</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand"><span class="mark" aria-hidden="true">⌘</span><strong>CalcIR</strong></div>
+    <a href="#language">Справка по языку ↓</a>
+  </header>
+  <main>
+    <h1>Лаборатория компиляции</h1>
+    <p class="lead">Соберите программу, сравните IR до и после оптимизации, выполните её через JIT или скачайте нативную сборку AOT.</p>
+    <form id="workbench" class="workspace">
+      <section class="panel editor" aria-labelledby="editor-title">
+        <div class="panel-head">
+          <h2 id="editor-title">Исходная программа</h2>
+          <select id="example" aria-label="Примеры программ">
+            <option value="main">Контрольный пример</option>
+            <option value="overflow">Переполнение i32</option>
+            <option value="invalid">Ошибка в имени</option>
+          </select>
+        </div>
+        <textarea id="source" aria-labelledby="editor-title" spellcheck="false" maxlength="8192" required>let unused = y * 9;
+let offset = 2 * (3 + 4);
+let result = (x + 0) * 1 + offset;
+return result;</textarea>
+      </section>
+      <section class="panel settings" aria-labelledby="settings-title">
+        <h2 id="settings-title">Параметры сборки</h2>
+        <fieldset>
+          <legend>Режим</legend>
+          <div class="modes">
+            <label><input type="radio" name="mode" value="jit" checked><span><b>JIT</b><small>Выполнить</small></span></label>
+            <label><input type="radio" name="mode" value="aot"><span><b>AOT</b><small>Собрать файл</small></span></label>
+          </div>
+        </fieldset>
+        <div id="arguments" class="arguments">
+          <label>x<input name="x" type="number" step="1" min="-2147483648" max="2147483647" value="5" required></label>
+          <label>y<input name="y" type="number" step="1" min="-2147483648" max="2147483647" value="8" required></label>
+        </div>
+        <fieldset class="passes">
+          <legend>Проходы оптимизации</legend>
+          <label><input type="checkbox" name="pass" value="fold" checked> Свёртка констант</label>
+          <label><input type="checkbox" name="pass" value="identity" checked> Алгебраические тождества</label>
+          <label><input type="checkbox" name="pass" value="dead" checked> Удаление неиспользуемых объявлений</label>
+        </fieldset>
+        <button id="submit" class="primary" type="submit">Выполнить JIT</button>
+      </section>
+    </form>
+    <p id="status" role="status" class="status"></p>
+    <section class="results" id="results" aria-labelledby="results-title" hidden>
+      <div class="panel summary">
+        <div>
+          <h2 id="results-title">Результаты сборки</h2>
+          <p id="outcome"></p>
+          <p id="timing"></p>
+        </div>
+        <button type="button" class="secondary" id="download" hidden>Скачать файл</button>
+      </div>
+      <div class="ir-grid">
+        <section class="panel ir"><h3 id="before-title">IR до оптимизации</h3><pre id="before"></pre></section>
+        <section class="panel ir"><h3 id="after-title">IR после оптимизации</h3><pre id="after"></pre></section>
+      </div>
+      <section class="panel trace">
+        <h3>Журнал оптимизации</h3>
+        <ul id="trace"></ul>
+      </section>
+    </section>
+    <details class="panel help" id="language">
+      <summary>Справка по языку CalcIR</summary>
+      <p>Программа состоит из объявлений <code>let имя = выражение;</code> и завершается оператором <code>return выражение;</code>.</p>
+      <p>Используйте параметры <code>x</code> и <code>y</code>, целые числа i32, операции <code>+</code>, <code>-</code>, <code>*</code> и круглые скобки. Комментарий начинается с <code>//</code>. Для AOT аргументы вводятся при запуске скачанного файла.</p>
+    </details>
+  </main>
+</body>
+</html>
